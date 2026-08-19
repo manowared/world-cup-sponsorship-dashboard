@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 World Cup — Sponsorship Exposure & Value Ledger</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #0F3D2E;
+    color: #F5F3ED;
+    font-family: 'Inter', 'IBM Plex Sans', -apple-system, sans-serif;
+  }
+  .display {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .hero {
+    padding: 32px 28px 24px;
+    border-bottom: 1px solid rgba(245,243,237,0.15);
+  }
+  .eyebrow {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: #E8B923;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: clamp(26px, 4vw, 40px);
+    margin: 0 0 18px 0;
+    line-height: 1.1;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 18px;
+    max-width: 720px;
+  }
+  .stat-value {
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: rgba(245,243,237,0.6);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .section {
+    padding: 28px;
+  }
+  .section-title {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: rgba(245,243,237,0.55);
+    margin-bottom: 16px;
+  }
+  .chart-wrap {
+    width: 100%;
+    height: 300px;
+    position: relative;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 560px;
+  }
+  thead tr {
+    border-bottom: 1px solid rgba(245,243,237,0.25);
+  }
+  th {
+    text-align: left;
+    padding: 8px 12px;
+    cursor: pointer;
+    color: rgba(245,243,237,0.7);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    user-select: none;
+  }
+  th.active { color: #E8B923; }
+  td {
+    padding: 10px 12px;
+    font-variant-numeric: tabular-nums;
+    border-bottom: 1px solid rgba(245,243,237,0.08);
+  }
+  .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+  }
+  .table-note {
+    margin-top: 10px;
+    font-size: 11px;
+    color: rgba(245,243,237,0.45);
+  }
+  .footer {
+    padding: 20px 28px 32px;
+    border-top: 1px solid rgba(245,243,237,0.15);
+    font-size: 12px;
+    color: rgba(245,243,237,0.55);
+    line-height: 1.6;
+  }
+  .table-scroll { overflow-x: auto; }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: rgba(245,243,237,0.75);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .bar-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 32px;
+    height: 260px;
+    padding: 0 8px;
+    border-bottom: 1px solid rgba(245,243,237,0.2);
+  }
+  .bar-col {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    flex: 1;
+    height: 100%;
+    justify-content: center;
+  }
+  .bar {
+    width: 34px;
+    border-radius: 3px 3px 0 0;
+    position: relative;
+    transition: opacity 0.15s;
+    cursor: pointer;
+  }
+  .bar:hover { opacity: 0.8; }
+  .bar-value {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: rgba(245,243,237,0.85);
+  }
+  .bar-labels {
+    display: flex;
+    gap: 32px;
+    padding: 10px 8px 0;
+  }
+  .bar-label-col {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(245,243,237,0.7);
+  }
+
+  .sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .slider-row {
+    display: grid;
+    grid-template-columns: 170px 1fr 52px;
+    align-items: center;
+    gap: 14px;
+  }
+  .slider-name {
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(245,243,237,0.2);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #F5F3ED;
+    cursor: pointer;
+    border: 2px solid #0F3D2E;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #F5F3ED;
+    cursor: pointer;
+    border: 2px solid #0F3D2E;
+  }
+  .slider-value {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .slider-note {
+    font-size: 11px;
+    color: rgba(245,243,237,0.45);
+    margin-top: -6px;
+    margin-bottom: 20px;
+  }
+
+  .takeaway {
+    background: rgba(232,185,35,0.08);
+    border-left: 3px solid #E8B923;
+    padding: 14px 18px;
+    border-radius: 0 4px 4px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+  .takeaway strong { color: #E8B923; }
+
+  #tierTableBody tr.tier-row { cursor: pointer; }
+  #tierTableBody tr.tier-row:hover { background: rgba(245,243,237,0.04); }
+  .caret {
+    display: inline-block;
+    margin-right: 8px;
+    font-size: 10px;
+    color: rgba(245,243,237,0.5);
+    transition: transform 0.15s;
+  }
+  .caret.open { transform: rotate(90deg); }
+  .detail-row td {
+    padding: 0;
+    border-bottom: 1px solid rgba(245,243,237,0.08);
+  }
+  .detail-wrap {
+    padding: 4px 12px 16px 30px;
+    background: rgba(0,0,0,0.15);
+  }
+  .company-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .company-table th {
+    cursor: default;
+    font-size: 10px;
+    padding: 6px 10px;
+    color: rgba(245,243,237,0.5);
+  }
+  .company-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(245,243,237,0.06);
+    font-variant-numeric: tabular-nums;
+  }
+  .company-note {
+    padding: 8px 10px 2px;
+    font-size: 11px;
+    color: rgba(245,243,237,0.4);
+    font-style: italic;
+  }
+
+  .bar { transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .stat-value { transition: none; }
+
+  /* ---- Timeline ---- */
+  .timeline-scroll {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .stage-card {
+    flex: 0 0 148px;
+    padding: 14px 12px;
+    border-right: 1px solid rgba(245,243,237,0.1);
+  }
+  .stage-card:first-child { padding-left: 0; }
+  .stage-card.is-now {
+    background: rgba(232,185,35,0.08);
+    border-radius: 4px;
+    border-right-color: transparent;
+  }
+  .stage-now-tag {
+    display: inline-block;
+    background: #E8B923;
+    color: #0F3D2E;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+  }
+  .stage-date {
+    font-size: 11px;
+    color: rgba(245,243,237,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .stage-name {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .stage-spotlight {
+    font-size: 11px;
+    color: rgba(245,243,237,0.55);
+  }
+  .stage-spotlight strong { color: inherit; }
+
+  /* ---- Host city grid ---- */
+  .region-block { margin-bottom: 20px; }
+  .region-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(245,243,237,0.5);
+    margin-bottom: 10px;
+  }
+  .city-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .city-card {
+    background: rgba(245,243,237,0.04);
+    border: 1px solid rgba(245,243,237,0.1);
+    border-radius: 4px;
+    padding: 10px 12px;
+  }
+  .city-name {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .city-flag { margin-right: 6px; }
+  .city-value {
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: #3F7A5C;
+    font-weight: 600;
+  }
+  .city-sub {
+    font-size: 10px;
+    color: rgba(245,243,237,0.4);
+  }
+
+  /* ---- Live panel ---- */
+  .live-panel {
+    background: rgba(245,243,237,0.04);
+    border: 1px solid rgba(245,243,237,0.12);
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+  .live-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #E8B923;
+    box-shadow: 0 0 0 0 rgba(232,185,35,0.5);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(232,185,35,0.5); }
+    70% { box-shadow: 0 0 0 6px rgba(232,185,35,0); }
+    100% { box-shadow: 0 0 0 0 rgba(232,185,35,0); }
+  }
+  .live-title {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .recap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 16px;
+  }
+  .recap-stat {
+    background: rgba(245,243,237,0.03);
+    border: 1px solid rgba(245,243,237,0.08);
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+  .recap-value {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    color: #E8B923;
+  }
+  .recap-label {
+    font-size: 11px;
+    color: rgba(245,243,237,0.55);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+  .live-error {
+    font-size: 12px;
+    color: rgba(245,243,237,0.5);
+    font-style: italic;
+  }
+  .final-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(232,185,35,0.1);
+    border: 1px solid rgba(232,185,35,0.3);
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .final-banner-icon { font-size: 20px; }
+  .final-banner-text { font-size: 13px; line-height: 1.4; }
+  .final-banner-text strong { color: #E8B923; }
+  .live-dot.done {
+    background: #3F7A5C;
+    animation: none;
+    box-shadow: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">Matchday Ledger — 2026 FIFA World Cup</div>
+  <h1 class="display">Sponsorship Exposure &amp; Value, by Tier</h1>
+  <div class="stats-row">
+    <div><div class="stat-value display" id="stat-revenue">$0.0B</div><div class="stat-label">Marketing revenue</div></div>
+    <div><div class="stat-value display" id="stat-slots">0 / 16</div><div class="stat-label">Global slots sold</div></div>
+    <div><div class="stat-value display" id="stat-cities">0</div><div class="stat-label">Host cities</div></div>
+    <div><div class="stat-value display" id="stat-matches">0</div><div class="stat-label">Matches</div></div>
+  </div>
+</div>
+
+<div class="section" style="padding-bottom:8px;">
+  <div class="section-title display">Tournament timeline</div>
+  <div class="section-sub">June 11 – July 19, 2026 · headline stages get outsized Tier 1 exposure; group stage spreads more evenly</div>
+  <div class="timeline-scroll" id="timeline"></div>
+</div>
+
+<div class="section" style="padding-top:8px;">
+  <div class="live-panel">
+    <div class="live-header">
+      <span class="live-dot" id="liveDot"></span>
+      <span class="live-title display" id="liveTitle">Live from the pitch</span>
+    </div>
+    <div id="finalResultBanner"></div>
+    <div id="liveContent">
+      <div class="live-error">Loading live match data…</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title display">Adjust the model</div>
+  <div class="section-sub">Drag to test different assumptions about how exposure value splits across tiers — everything below recalculates live</div>
+  <div class="sliders" id="sliders"></div>
+  <div class="slider-note">Sliders auto-balance to keep the exposure split at 100% total.</div>
+
+  <div class="takeaway" id="takeaway"></div>
+
+  <div class="section-title display">Investment vs. estimated exposure value</div>
+  <div class="section-sub">Total dollars committed per tier, against a modeled share of the $2.7B marketing pool</div>
+  <div class="legend" id="chartLegend"></div>
+  <div class="bar-group" id="barGroup"></div>
+  <div class="bar-labels" id="barLabels"></div>
+</div>
+
+<div class="section" style="padding-top:0;">
+  <div class="section-title display">Tier breakdown</div>
+  <div class="table-scroll">
+    <table id="tierTable">
+      <thead>
+        <tr>
+          <th data-key="label">Tier</th>
+          <th data-key="count">Deals</th>
+          <th data-key="avgCost">Avg. cost/deal</th>
+          <th data-key="totalInvestment">Total invested</th>
+          <th data-key="exposureValue">Est. exposure value</th>
+          <th data-key="valuePerDollar">Value per $ invested</th>
+        </tr>
+      </thead>
+      <tbody id="tierTableBody"></tbody>
+    </table>
+  </div>
+  <div class="table-note">Click a row to expand named sponsors within that tier. Click a column header to sort. Figures are an illustrative model built on public reporting of FIFA's 2026 tier structure and marketing revenue — not FIFA's internal per-sponsor data.</div>
+</div>
+
+<div class="section" style="padding-top:0;">
+  <div class="section-title display">Host city footprint</div>
+  <div class="section-sub">Tier 3 local activation spend, split evenly across all 16 host cities (up to 10 supporters per city)</div>
+  <div id="cityGrid"></div>
+</div>
+
+<div class="footer">
+  <strong style="color: rgba(245,243,237,0.8);">Methodology:</strong> Deal-size ranges and tier structure reflect public reporting (SportsPro, Forbes, Zappi) on the 2023–26 FIFA commercial cycle. Exposure share per tier starts from a modeled default (52/33/15 split across Tier 1/2/3), adjustable above, proportional to each tier's global-vs-local rights scope, applied against FIFA's reported $2.7B marketing &amp; sponsorship revenue for the cycle. Match results and tournament progress are real, pulled live from the public-domain <a href="https://github.com/openfootball/worldcup.json" style="color:#E8B923;">openfootball/worldcup.json</a> feed — no FIFA data source publishes real per-sponsor exposure figures, so exposure value remains a modeled estimate, scaled here by actual matches played rather than fabricated precision. Post-tournament: total 2026 World Cup revenue was confirmed at a record $8.9B (up 54% from Qatar 2022), with the expanded 48-team, 104-match format cited as the primary driver — a separate, larger figure than the $2.7B marketing-and-sponsorship pool this model is built on. This is a portfolio demonstration of a sponsorship-value framework, not an audited or FIFA-endorsed figure.
+
+  <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(245,243,237,0.1);">
+    <strong style="color: rgba(245,243,237,0.8);">Sources:</strong>
+    <a href="https://github.com/openfootball/worldcup.json" style="color:#E8B923;">openfootball/worldcup.json</a> (live match data) ·
+    SportsPro, Forbes, and Zappi (tier structure &amp; deal sizes) ·
+    <a href="https://www.sportsvideo.org/2026/07/23/how-the-fifa-world-cups-record-revenue-masks-a-structural-market-contraction/" style="color:#E8B923;">Sports Video Group</a> (post-tournament revenue) ·
+    <a href="https://www.theglobalstatistics.com/fifa-world-cup-revenue-statistics/" style="color:#E8B923;">The Global Statistics</a> (attendance &amp; viewership)
+  </div>
+
+  <div style="margin-top:14px; font-size:12px; color: rgba(245,243,237,0.45);">
+    Built by <a href="https://github.com/manowared" style="color:#E8B923;">github.com/manowared</a>
+  </div>
+</div>
+
+<script>
+  const TOTAL_MARKETING_POOL_M = 2700;
+
+  // Real current date — the timeline's "Now" marker updates automatically forever.
+  const TODAY = new Date();
+
+  const STAGES = [
+    { name: "Opening Match", date: "Jun 11", start: "2026-06-11", end: "2026-06-11", spotlight: null },
+    { name: "Group Stage", date: "Jun 11–27", start: "2026-06-11", end: "2026-06-27", spotlight: "Even spread across tiers" },
+    { name: "Round of 32", date: "Jun 28–Jul 1", start: "2026-06-28", end: "2026-07-01", spotlight: null },
+    { name: "Round of 16", date: "Jul 4–7", start: "2026-07-04", end: "2026-07-07", spotlight: null },
+    { name: "Quarterfinals", date: "Jul 9–11", start: "2026-07-09", end: "2026-07-11", spotlight: "Tier 2 push begins" },
+    { name: "Semifinals", date: "Jul 14–15", start: "2026-07-14", end: "2026-07-15", spotlight: "Tier 1 spotlight" },
+    { name: "Third-Place Match", date: "Jul 18", start: "2026-07-18", end: "2026-07-18", spotlight: null },
+    { name: "Final", date: "Jul 19", start: "2026-07-19", end: "2026-07-19", spotlight: "Tier 1 spotlight — MetLife Stadium" },
+  ];
+
+  const HOST_CITIES = [
+    { region: "Western", cities: [
+      { name: "Vancouver", flag: "🇨🇦" },
+      { name: "Seattle", flag: "🇺🇸" },
+      { name: "San Francisco Bay Area", flag: "🇺🇸" },
+      { name: "Los Angeles", flag: "🇺🇸" },
+    ]},
+    { region: "Central", cities: [
+      { name: "Guadalajara", flag: "🇲🇽" },
+      { name: "Mexico City", flag: "🇲🇽" },
+      { name: "Monterrey", flag: "🇲🇽" },
+      { name: "Houston", flag: "🇺🇸" },
+      { name: "Dallas", flag: "🇺🇸" },
+      { name: "Kansas City", flag: "🇺🇸" },
+    ]},
+    { region: "Eastern", cities: [
+      { name: "Atlanta", flag: "🇺🇸" },
+      { name: "Miami", flag: "🇺🇸" },
+      { name: "Toronto", flag: "🇨🇦" },
+      { name: "Boston", flag: "🇺🇸" },
+      { name: "Philadelphia", flag: "🇺🇸" },
+      { name: "New York / New Jersey", flag: "🇺🇸" },
+    ]},
+  ];
+
+  const TIERS = [
+    {
+      id: "t1", tier: "Tier 1", label: "FIFA Partners", count: 7,
+      costPerDealLowM: 100, costPerDealHighM: 140,
+      exposureShare: 52, color: "#E8B923",
+      companies: ["Adidas", "Coca-Cola", "Visa", "Aramco", "Hyundai-Kia", "Qatar Airways", "Lenovo"],
+      companiesNote: null,
+    },
+    {
+      id: "t2", tier: "Tier 2", label: "World Cup Sponsors", count: 8,
+      costPerDealLowM: 65, costPerDealHighM: 95,
+      exposureShare: 33, color: "#C8102E",
+      companies: ["Bank of America", "Budweiser", "McDonald's", "Verizon", "Lay's", "Mengniu", "Unilever", "Hisense"],
+      companiesNote: null,
+    },
+    {
+      id: "t3", tier: "Tier 3", label: "Host City Supporters", count: 160,
+      costPerDealLowM: 1.5, costPerDealHighM: 2.5,
+      exposureShare: 15, color: "#3F7A5C",
+      companies: ["NAPA Auto Parts (Atlanta)", "Purina (Kansas City)", "Rock-It Cargo", "Valvoline", "The Home Depot"],
+      companiesNote: "+155 additional local supporters across 16 host cities (up to 10 per city)",
+    },
+  ];
+
+  function fmtM(n) {
+    if (n >= 1000) return "$" + (n / 1000).toFixed(1) + "B";
+    return "$" + Math.round(n) + "M";
+  }
+
+  let tournamentProgress = 1; // fraction of 104 matches completed; confirmed at 1 once live data loads
+
+  function computeMetrics() {
+    return TIERS.map(t => {
+      const avgCost = (t.costPerDealLowM + t.costPerDealHighM) / 2;
+      const totalInvestment = avgCost * t.count;
+      const exposureValue = TOTAL_MARKETING_POOL_M * (t.exposureShare / 100) * tournamentProgress;
+      const valuePerDollar = exposureValue / totalInvestment;
+      return { ...t, avgCost, totalInvestment, exposureValue, valuePerDollar };
+    });
+  }
+
+  // ---- Timeline ----
+  function renderTimeline() {
+    const container = document.getElementById('timeline');
+    container.innerHTML = STAGES.map(s => {
+      const start = new Date(s.start);
+      const end = new Date(s.end);
+      const isNow = TODAY >= start && TODAY <= end;
+      return `
+        <div class="stage-card ${isNow ? 'is-now' : ''}">
+          ${isNow ? '<div class="stage-now-tag">Now</div>' : ''}
+          <div class="stage-date">${s.date}</div>
+          <div class="stage-name display">${s.name}</div>
+          ${s.spotlight ? `<div class="stage-spotlight">${s.spotlight}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ---- Host city grid ----
+  function renderCityGrid(metrics) {
+    const t3 = metrics.find(t => t.id === 't3');
+    const totalCities = HOST_CITIES.reduce((sum, r) => sum + r.cities.length, 0);
+    const perCityInvestment = t3.totalInvestment / totalCities;
+    const perCityExposure = t3.exposureValue / totalCities;
+
+    const container = document.getElementById('cityGrid');
+    container.innerHTML = HOST_CITIES.map(region => `
+      <div class="region-block">
+        <div class="region-title">${region.region} Region</div>
+        <div class="city-grid">
+          ${region.cities.map(c => `
+            <div class="city-card">
+              <div class="city-name"><span class="city-flag">${c.flag}</span>${c.name}</div>
+              <div class="city-value">${fmtM(perCityExposure)}</div>
+              <div class="city-sub">est. local exposure value (${fmtM(perCityInvestment)} invested)</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ---- Stat count-up (runs once on load) ----
+  function animateStats() {
+    const targets = [
+      { selector: '#stat-revenue', from: 0, to: 2.7, decimals: 1, prefix: '$', suffix: 'B' },
+      { selector: '#stat-slots', from: 0, to: 16, decimals: 0, prefix: '', suffix: ' / 16' },
+      { selector: '#stat-cities', from: 0, to: 16, decimals: 0, prefix: '', suffix: '' },
+      { selector: '#stat-matches', from: 0, to: 104, decimals: 0, prefix: '', suffix: '' },
+    ];
+    const duration = 900;
+    const startTime = performance.now();
+
+    function tick(now) {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      targets.forEach(t => {
+        const el = document.querySelector(t.selector);
+        if (!el) return;
+        const value = t.from + (t.to - t.from) * eased;
+        el.textContent = t.prefix + value.toFixed(t.decimals) + t.suffix;
+      });
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ---- Live match data ----
+  const LIVE_DATA_URL = "https://raw.githubusercontent.com/openfootball/worldcup.json/master/2026/worldcup.json";
+  const TOTAL_MATCHES = 104;
+
+  // Goals actually scored in play (extra time counts, penalty shootouts don't) —
+  // the feed reports 90-min score separately from extra-time/penalty results,
+  // so full-time alone is wrong for any match that went beyond 90 minutes.
+  function matchGoals(m) {
+    return (m.score.et || m.score.ft);
+  }
+  // Winner accounts for penalty shootouts, which can flip a scoreline that
+  // still reads as a draw in score.et/score.ft.
+  function matchWinner(m) {
+    if (m.score.p) {
+      return m.score.p[0] > m.score.p[1] ? m.team1 : m.team2;
+    }
+    const [g1, g2] = matchGoals(m);
+    if (g1 === g2) return null; // group-stage draw
+    return g1 > g2 ? m.team1 : m.team2;
+  }
+
+  async function loadLiveData() {
+    const container = document.getElementById('liveContent');
+    try {
+      const res = await fetch(LIVE_DATA_URL);
+      if (!res.ok) throw new Error("Bad response");
+      const data = await res.json();
+      const matches = data.matches || [];
+      const completed = matches.filter(m => m.score && m.score.ft);
+
+      tournamentProgress = Math.min(1, completed.length / TOTAL_MATCHES);
+      const isComplete = completed.length >= TOTAL_MATCHES;
+
+      // Flip header/dot copy once every match is in, using the feed's own data —
+      // no hardcoded winner, so this stays correct automatically.
+      const dot = document.getElementById('liveDot');
+      const title = document.getElementById('liveTitle');
+      const banner = document.getElementById('finalResultBanner');
+
+      let finalMatch = null;
+      if (isComplete) {
+        dot.classList.add('done');
+        title.textContent = 'Tournament recap';
+
+        finalMatch = matches.find(m => m.round === 'Final' && m.score && m.score.ft);
+        if (finalMatch) {
+          const winner = matchWinner(finalMatch);
+          const [g1, g2] = matchGoals(finalMatch);
+          const wentToExtra = finalMatch.score.et && (finalMatch.score.et[0] !== finalMatch.score.ft[0] || finalMatch.score.et[1] !== finalMatch.score.ft[1]);
+          const wentToPens = !!finalMatch.score.p;
+          const suffix = wentToPens ? ` (${finalMatch.score.p[0]}–${finalMatch.score.p[1]} on penalties)` : wentToExtra ? ' (after extra time)' : '';
+          const scoreLine = `${finalMatch.team1} ${g1}–${g2} ${finalMatch.team2}${suffix}`;
+          banner.innerHTML = `
+            <div class="final-banner">
+              <div class="final-banner-icon">🏆</div>
+              <div class="final-banner-text"><strong>${winner}</strong> won the 2026 FIFA World Cup — ${scoreLine} at ${finalMatch.ground}, ${finalMatch.date}.</div>
+            </div>
+          `;
+        }
+      } else {
+        dot.classList.remove('done');
+        title.textContent = 'Live from the pitch';
+        banner.innerHTML = '';
+      }
+
+      const totalGoals = completed.reduce((sum, m) => {
+        const [g1, g2] = matchGoals(m);
+        return sum + g1 + g2;
+      }, 0);
+      const avgGoals = completed.length ? (totalGoals / completed.length).toFixed(2) : '—';
+
+      container.innerHTML = `
+        <div class="recap-grid">
+          <div class="recap-stat"><div class="recap-value">${completed.length} / ${TOTAL_MATCHES}</div><div class="recap-label">Matches completed</div></div>
+          <div class="recap-stat"><div class="recap-value">${totalGoals}</div><div class="recap-label">Total goals scored</div></div>
+          <div class="recap-stat"><div class="recap-value">${avgGoals}</div><div class="recap-label">Goals per match</div></div>
+          <div class="recap-stat"><div class="recap-value">16</div><div class="recap-label">Host cities</div></div>
+        </div>
+      `;
+
+      renderAll(false);
+    } catch (err) {
+      tournamentProgress = 1;
+      container.innerHTML = `<div class="live-error">Couldn't load live match data right now (this can happen when testing the file locally — it works once hosted on GitHub Pages). Showing full-cycle figures instead.</div>`;
+      renderAll(false);
+    }
+  }
+
+  // ---- Sliders (auto-balance to 100%) ----
+  function renderSliders() {
+    const container = document.getElementById('sliders');
+    container.innerHTML = TIERS.map(t => `
+      <div class="slider-row">
+        <div class="slider-name"><span class="dot" style="background:${t.color}"></span>${t.tier} — ${t.label}</div>
+        <input type="range" min="1" max="90" value="${t.exposureShare}" data-id="${t.id}" />
+        <div class="slider-value" id="val-${t.id}">${t.exposureShare}%</div>
+      </div>
+    `).join('');
+
+    container.querySelectorAll('input[type="range"]').forEach(input => {
+      input.addEventListener('input', (e) => {
+        const id = e.target.dataset.id;
+        const newValue = parseFloat(e.target.value);
+        rebalance(id, newValue);
+        renderAll(false); // don't rebuild sliders themselves mid-drag
+      });
+    });
+  }
+
+  function rebalance(changedId, newValue) {
+    const changed = TIERS.find(t => t.id === changedId);
+    const others = TIERS.filter(t => t.id !== changedId);
+    const othersCurrentTotal = others.reduce((sum, t) => sum + t.exposureShare, 0);
+    const remaining = 100 - newValue;
+
+    changed.exposureShare = newValue;
+
+    if (othersCurrentTotal <= 0) {
+      // split remaining evenly if others are at 0
+      others.forEach(t => t.exposureShare = remaining / others.length);
+    } else {
+      others.forEach(t => {
+        t.exposureShare = (t.exposureShare / othersCurrentTotal) * remaining;
+      });
+    }
+
+    // update displayed percentages without rebuilding slider positions of the one being dragged
+    TIERS.forEach(t => {
+      const valEl = document.getElementById('val-' + t.id);
+      if (valEl) valEl.textContent = Math.round(t.exposureShare) + '%';
+      if (t.id !== changedId) {
+        const inputEl = document.querySelector('input[data-id="' + t.id + '"]');
+        if (inputEl) inputEl.value = t.exposureShare;
+      }
+    });
+  }
+
+  // ---- Takeaway ----
+  function renderTakeaway(metrics) {
+    const sorted = [...metrics].sort((a, b) => b.valuePerDollar - a.valuePerDollar);
+    const best = sorted[0];
+    const worst = sorted[sorted.length - 1];
+    const multiple = (best.valuePerDollar / worst.valuePerDollar).toFixed(1);
+
+    document.getElementById('takeaway').innerHTML = `
+      Across the full, completed tournament, <strong>${best.label}</strong> returns <strong>${best.valuePerDollar.toFixed(2)}x</strong>
+      exposure value per dollar invested — about <strong>${multiple}x</strong> better than
+      <strong>${worst.label}</strong> at ${worst.valuePerDollar.toFixed(2)}x. Global reach simply costs more per
+      deal than hyper-local rights.
+    `;
+  }
+
+  // ---- Chart ----
+  let chartAnimated = false;
+
+  function renderChart(metrics) {
+    const INVESTMENT_COLOR = 'rgba(245,243,237,0.35)';
+    const maxValue = Math.max(...metrics.map(t => Math.max(t.totalInvestment, t.exposureValue)));
+
+    document.getElementById('chartLegend').innerHTML = `
+      <div class="legend-item"><span class="legend-swatch" style="background:${INVESTMENT_COLOR}"></span>Investment</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#E8B923"></span>Exposure value (by tier color)</div>
+    `;
+
+    const barGroup = document.getElementById('barGroup');
+    const startAtZero = !chartAnimated;
+
+    barGroup.innerHTML = metrics.map(t => {
+      const investHeight = Math.max(2, (t.totalInvestment / maxValue) * 100);
+      const exposureHeight = Math.max(2, (t.exposureValue / maxValue) * 100);
+      const initialInvest = startAtZero ? 0 : investHeight;
+      const initialExposure = startAtZero ? 0 : exposureHeight;
+      return `
+        <div class="bar-col">
+          <div class="bar" data-target="${investHeight}" style="height:${initialInvest}%; background:${INVESTMENT_COLOR};" title="Investment: ${fmtM(t.totalInvestment)}">
+            <div class="bar-value">${fmtM(t.totalInvestment)}</div>
+          </div>
+          <div class="bar" data-target="${exposureHeight}" style="height:${initialExposure}%; background:${t.color};" title="Exposure value: ${fmtM(t.exposureValue)}">
+            <div class="bar-value">${fmtM(t.exposureValue)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('barLabels').innerHTML = metrics.map(t => `
+      <div class="bar-label-col">${t.label}</div>
+    `).join('');
+
+    if (startAtZero) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          barGroup.querySelectorAll('.bar').forEach(bar => {
+            bar.style.height = bar.dataset.target + '%';
+          });
+        });
+      });
+      chartAnimated = true;
+    }
+  }
+
+  // ---- Table ----
+  let sortKey = 'valuePerDollar';
+  let sortDir = 'desc';
+  const expandedTiers = new Set();
+
+  function renderCompanyDetail(t) {
+    const perCompanyInvestment = t.totalInvestment / t.count;
+    const perCompanyExposure = t.exposureValue / t.count;
+    const rows = t.companies.map(name => `
+      <tr>
+        <td>${name}</td>
+        <td>${fmtM(perCompanyInvestment)}</td>
+        <td>${fmtM(perCompanyExposure)}</td>
+        <td style="color:${t.color}; font-weight:600;">${t.valuePerDollar.toFixed(2)}x</td>
+      </tr>
+    `).join('');
+    const note = t.companiesNote ? `<div class="company-note">${t.companiesNote}</div>` : '';
+    return `
+      <table class="company-table">
+        <thead>
+          <tr><th>Company (illustrative split)</th><th>Est. investment</th><th>Est. exposure value</th><th>Value / $</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      ${note}
+    `;
+  }
+
+  function renderTable(metrics) {
+    const sorted = [...metrics].sort((a, b) => {
+      const diff = a[sortKey] - b[sortKey];
+      return sortDir === 'asc' ? diff : -diff;
+    });
+
+    document.querySelectorAll('#tierTable th').forEach(th => {
+      th.classList.toggle('active', th.dataset.key === sortKey);
+      const base = th.textContent.replace(/ ▲| ▼/g, '');
+      th.textContent = base + (th.dataset.key === sortKey ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '');
+    });
+
+    const body = document.getElementById('tierTableBody');
+    body.innerHTML = sorted.map(t => {
+      const isOpen = expandedTiers.has(t.id);
+      const mainRow = `
+        <tr class="tier-row" data-id="${t.id}">
+          <td><span class="caret ${isOpen ? 'open' : ''}">▶</span><span class="dot" style="background:${t.color}"></span><strong>${t.tier}</strong> — ${t.label}</td>
+          <td>${t.count}</td>
+          <td>${fmtM(t.avgCost)}</td>
+          <td>${fmtM(t.totalInvestment)}</td>
+          <td>${fmtM(t.exposureValue)}</td>
+          <td style="font-weight:600; color:${t.color}">${t.valuePerDollar.toFixed(2)}x</td>
+        </tr>
+      `;
+      const detailRow = isOpen ? `
+        <tr class="detail-row">
+          <td colspan="6"><div class="detail-wrap">${renderCompanyDetail(t)}</div></td>
+        </tr>
+      ` : '';
+      return mainRow + detailRow;
+    }).join('');
+
+    body.querySelectorAll('tr.tier-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const id = row.dataset.id;
+        if (expandedTiers.has(id)) {
+          expandedTiers.delete(id);
+        } else {
+          expandedTiers.add(id);
+        }
+        renderAll(false);
+      });
+    });
+  }
+
+  document.querySelectorAll('#tierTable th').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.key;
+      if (key === sortKey) {
+        sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortKey = key;
+        sortDir = 'desc';
+      }
+      renderAll(false);
+    });
+  });
+
+  function renderAll(rebuildSliders = true) {
+    const metrics = computeMetrics();
+    if (rebuildSliders) renderSliders();
+    renderTakeaway(metrics);
+    renderChart(metrics);
+    renderTable(metrics);
+    renderCityGrid(metrics);
+  }
+
+  renderTimeline();
+  renderAll(true);
+  animateStats();
+  loadLiveData();
+</script>
+
+</body>
+</html>
